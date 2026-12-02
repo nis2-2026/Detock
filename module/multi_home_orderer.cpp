@@ -94,6 +94,9 @@ void MultiHomeOrderer::AdvanceLog() {
 
     auto transactions = Unbatch(batch.get());
     for (auto txn : transactions) {
+      if (config()->proto_config().global_order()) {
+        txn->mutable_internal()->mutable_global_order_position()->set_slot(batch_and_slot.first);
+      }
       RECORD(txn->mutable_internal(), TransactionEvent::EXIT_MULTI_HOME_ORDERER);
 
       auto env = NewEnvelope();
@@ -105,8 +108,11 @@ void MultiHomeOrderer::AdvanceLog() {
 }
 
 void MultiHomeOrderer::AddToBatch(Transaction* txn) {
-  DCHECK(txn->internal().type() == TransactionType::MULTI_HOME_OR_LOCK_ONLY)
-      << "Multi-home orderer batch can only contain multi-home txn. ";
+  if (config()->proto_config().global_order()) {
+    txn->mutable_internal()->mutable_global_order_position()->set_offset(batch_size_);
+  } else {
+    DCHECK_EQ(txn->internal().type(), TransactionType::MULTI_HOME_OR_LOCK_ONLY);
+  }
 
   auto& regions = txn->internal().involved_regions();
   for (int i = 0; i < regions.size() - 1; i++) {

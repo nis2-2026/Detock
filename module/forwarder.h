@@ -28,7 +28,8 @@ namespace slog {
  * OUTPUT: If the txn is single-home, forward to the Sequencer in its home region.
  *         If the txn is multi-home, forward to the MultiHomeOrderer for ordering;
  *         if bypass_mh_orderer is set to true in the config, the multi-home txn is
- *         sent directly to the involved regions.
+ *         sent directly to the involved regions. With global_order enabled,
+ *         both types go to the orderer.
  *
  *         For LookUpMasterRequest, a LookUpMasterResponse is sent back to
  *         the requester.

@@ -276,6 +276,10 @@ std::ostream& operator<<(std::ostream& os, const Transaction& txn) {
   if (txn.status() == TransactionStatus::ABORTED) {
     os << "Abort reason: " << txn.abort_reason() << "\n";
   }
+  if (txn.internal().has_global_order_position()) {
+    const auto& position = txn.internal().global_order_position();
+    os << "Global order position: " << position.slot() << " " << position.offset() << "\n";
+  }
   os << "Key set:\n";
   os << std::setfill(' ');
   for (const auto& kv : txn.keys()) {

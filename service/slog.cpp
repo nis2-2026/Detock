@@ -110,7 +110,8 @@ int main(int argc, char* argv[]) {
   }
 
   // One region is selected to globally order the multihome batches
-  if (config->num_regions() > 1 && config->leader_region_for_multi_home_ordering() == config->local_region()) {
+  if ((config->num_regions() > 1 || config->proto_config().global_order()) &&
+      config->leader_region_for_multi_home_ordering() == config->local_region()) {
     modules.emplace_back(MakeRunnerFor<slog::GlobalPaxos>(broker), slog::ModuleId::GLOBALPAXOS);
   }
 

@@ -10,11 +10,11 @@ namespace slog {
 
 /**
  * A MultiHomeOrderer batches multi-home transactions and orders them globally
- * with paxos.
+ * with Paxos. In global_order mode the same log orders all transactions.
  *
  * INPUT:  ForwardTxn or ForwardBatch
  *
- * OUTPUT: For ForwardTxn, it has to contains a MULTI_HOME txn, which is put
+ * OUTPUT: For ForwardTxn, the transaction is put
  *         into a batch. The ID of this batch is sent to the global paxos
  *         process for ordering, and simultaneously, this batch is sent to
  *         the MultiHomeOrderer of all regions.

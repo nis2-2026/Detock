@@ -90,6 +90,11 @@ message TransactionEventInfo {
     int32 home = 4;
 }
 
+message GlobalOrderPosition {
+    uint64 slot = 1;
+    uint32 offset = 2;
+}
+
 message TransactionInternal {
     // unique transaction id, multi-home and lock only
     // txns share this id
@@ -112,6 +117,8 @@ message TransactionInternal {
 
     // positions in the global log
     repeated int64 global_log_positions = 13;
+    // Slot of the ordered batch and original offset before filtering by region.
+    GlobalOrderPosition global_order_position = 14;
 }
 
 message RemasterProcedure {

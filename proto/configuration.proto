@@ -219,4 +219,6 @@ message Configuration {
     int32 long_sender_sndbuf = 36;
     // Transaction admission rate limit at each server
     int32 tps_limit = 37;
+    // Admit both single-home and multi-home transactions through the global Paxos log.
+    bool global_order = 38;
 }

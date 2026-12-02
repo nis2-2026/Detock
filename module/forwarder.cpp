@@ -270,6 +270,14 @@ void Forwarder::Forward(EnvelopePtr&& env) {
 
   PopulateInvolvedRegions(*txn);
 
+  if (config()->proto_config().global_order()) {
+    // All coordinators submit batches to the same global log. Each destination
+    // receives its projection of that log through one regional sequencer.
+    RECORD(txn_internal, TransactionEvent::EXIT_FORWARDER_TO_MULTI_HOME_ORDERER);
+    Send(move(env), kMultiHomeOrdererChannel);
+    return;
+  }
+
   if (txn_type == TransactionType::SINGLE_HOME) {
     // If this current region is its home, forward to the sequencer of the same machine
     // Otherwise, forward to the sequencer of a random machine in its home region

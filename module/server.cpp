@@ -21,6 +21,7 @@ void PreprocessTxn(Transaction* txn) {
   txn_internal->clear_involved_partitions();
   txn_internal->clear_active_partitions();
   txn_internal->set_timestamp(0);
+  txn_internal->clear_global_order_position();
 }
 }  // namespace
 

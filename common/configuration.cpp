@@ -52,6 +52,8 @@ Configuration::Configuration(const internal::Configuration& config, const string
   CHECK_LE(config_.num_log_managers(), config_.regions_size())
       << "Number of log managers cannot exceed number of regions";
 
+  CHECK(!config_.global_order() || (!config_.bypass_mh_orderer() && !config_.force_bypass_mh_orderer()))
+      << "global_order requires routing every transaction through the orderer";
   if (config_.force_bypass_mh_orderer()) {
     config_.set_bypass_mh_orderer(true);
   } else {
