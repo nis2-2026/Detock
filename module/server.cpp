@@ -63,7 +63,8 @@ Server::Server(const std::shared_ptr<Broker>& broker, const MetricsRepositoryMan
 ***********************************************/
 
 void Server::Initialize() {
-  string endpoint = "tcp://*:" + std::to_string(config()->server_port());
+  const auto host = config()->protocol() == "tcp" ? config()->local_address() : "*";
+  string endpoint = "tcp://" + host + ":" + std::to_string(config()->server_port());
   zmq::socket_t client_socket(*context(), ZMQ_ROUTER);
   client_socket.set(zmq::sockopt::rcvhwm, 0);
   client_socket.set(zmq::sockopt::sndhwm, 0);

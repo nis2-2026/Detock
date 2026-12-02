@@ -222,9 +222,12 @@ void Batcher::SendBatches() {
 
         VLOG(1) << "Delay batch " << TXN_ID_STR(batch_id) << " for " << delay_ms << " ms";
 
+        const auto start = steady_clock::now();
         NewTimedCallback(milliseconds(delay_ms),
-                         [this, destinations, local_region, batch_id, delayed_env = env.release()]() {
+                         [this, destinations, local_region, batch_id, start, delayed_env = env.release()]() {
                            VLOG(1) << "Sending delayed batch " << TXN_ID_STR(batch_id);
+                           LOG(INFO) << "KT2 timer_us=" << duration_cast<microseconds>(steady_clock::now() - start).count()
+                                     << " batch=" << batch_id;
                            Send(*delayed_env, destinations, LogManager::MakeLogChannel(local_region));
                            delete delayed_env;
                          });

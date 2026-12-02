@@ -14,14 +14,10 @@ using EnvelopePtr = std::unique_ptr<internal::Envelope>;
 
 inline std::string MakeInProcChannelAddress(Channel chan) { return "inproc://channel_" + std::to_string(chan); }
 inline std::string MakeRemoteAddress(const std::string& protocol, const std::string& addr, uint32_t port,
-                                     bool binding = false) {
+                                     bool /* binding */ = false) {
   std::stringstream endpoint;
   endpoint << protocol << "://";
-  if (binding && protocol == "tcp") {
-    endpoint << "*";
-  } else {
-    endpoint << addr;
-  }
+  endpoint << addr;
   endpoint << ":" << port;
   return endpoint.str();
 }

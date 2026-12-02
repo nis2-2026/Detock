@@ -1,3 +1,5 @@
+#include <chrono>
+#include <filesystem>
 #include <fstream>
 #include <functional>
 #include <iomanip>
@@ -30,6 +32,17 @@ zmq::socket_t server_socket(context, ZMQ_DEALER);
 /***********************************************
                 Txn Command
 ***********************************************/
+
+// Sum scheduler run-queue delays of the CLI and its ZeroMQ threads (Linux).
+static uint64_t RunQueueNs() {
+  uint64_t total = 0;
+  for (const auto& task : std::filesystem::directory_iterator("/proc/self/task")) {
+    std::ifstream in(task.path() / "schedstat");
+    uint64_t runtime, wait;
+    if (in >> runtime >> wait) total += wait;
+  }
+  return total;
+}
 
 void ExecuteTxn(const char* txn_file) {
   // 1. Read txn from file
@@ -85,6 +98,8 @@ void ExecuteTxn(const char* txn_file) {
   req.mutable_txn()->set_allocated_txn(txn);
 
   LOG(INFO) << "Request size in bytes: " << req.ByteSizeLong();
+  const auto wait_before = RunQueueNs();
+  const auto sent = chrono::steady_clock::now().time_since_epoch();
   // 3. Send to the server
   for (uint64_t i = 0; i < FLAGS_repeat; i++) {
     SendSerializedProtoWithEmptyDelim(server_socket, req);
@@ -97,6 +112,12 @@ void ExecuteTxn(const char* txn_file) {
       if (!RecvDeserializedProtoWithEmptyDelim(server_socket, res)) {
         LOG(FATAL) << "Malformed response";
       } else {
+        const auto received = chrono::steady_clock::now().time_since_epoch();
+        if (FLAGS_repeat == 1) {
+          cout << "Client start ns: " << chrono::duration_cast<chrono::nanoseconds>(sent).count() << "\n"
+               << "Client end ns: " << chrono::duration_cast<chrono::nanoseconds>(received).count() << "\n"
+               << "Client runqueue ns: " << RunQueueNs() - wait_before << "\n";
+        }
         LOG(INFO) << "Response size in bytes: " << res.ByteSizeLong();
         const auto& txn = res.txn().txn();
         cout << txn;
